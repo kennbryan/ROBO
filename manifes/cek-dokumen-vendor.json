@@ -1,0 +1,72 @@
+{
+  "code": "cek-dokumen-vendor",
+  "name": "Pengecekan Dokumen Invoice Vendor melalui FBL1H",
+  "description": "Bot hanya membaca daftar dokumen vendor pada FBL1H untuk vendor, company code, dan rentang tanggal posting tertentu, tanpa mengubah data SAP. Satu item adalah satu dokumen dengan kunci company code, vendor, nomor dokumen, dan tahun fiskal.",
+  "target_system": "SAP S/4HANA non-produksi melalui transaksi FBL1H di SAP GUI",
+  "platforms": ["robosapiens"],
+  "item": {
+    "label": "dokumen",
+    "key_field": "document_key",
+    "line_field": "document_key",
+    "reference_field": "reference",
+    "status_field": "document_status",
+    "status_map": {
+      "Terbuka (O)": "success",
+      "Lunas (C)": "success",
+      "Tidak terbaca (E)": "failed"
+    },
+    "message_field": "message_text",
+    "result_fields": ["sap_document_number", "fiscal_year", "clearing_document"],
+    "kept_fields": [
+      "company_code", "vendor", "posting_date", "document_date", "amount", "currency", "document_type",
+      "duplicate_reference"
+    ],
+    "categories": [
+      {
+        "code": "referensi_ganda",
+        "name": "Referensi ganda",
+        "description": "Nomor referensi yang sama muncul pada lebih dari satu dokumen vendor, sehingga invoice mungkin terposting lebih dari sekali.",
+        "status": ["success"],
+        "filled": ["duplicate_reference"],
+        "priority": true
+      },
+      {
+        "code": "terbuka",
+        "name": "Belum dilunasi",
+        "description": "Dokumen invoice vendor tercatat dan belum dilunasi.",
+        "raw_status": ["Terbuka (O)"]
+      },
+      {
+        "code": "lunas",
+        "name": "Sudah dilunasi",
+        "description": "Dokumen invoice vendor sudah dilunasi dengan dokumen kliring.",
+        "raw_status": ["Lunas (C)"]
+      },
+      {
+        "code": "tidak_terbaca",
+        "name": "Tidak terbaca",
+        "description": "Baris pada daftar dokumen tidak dapat dibaca lengkap oleh bot.",
+        "status": ["failed"]
+      }
+    ]
+  },
+  "failure_categories": [
+    {
+      "code": "otomasi_antarmuka",
+      "name": "Otomasi antarmuka",
+      "description": "Bot tidak menemukan kolom seleksi atau grid daftar dokumen pada layar FBL1H.",
+      "allowed_actions": ["perbarui_id_elemen", "serahkan_reviewer"]
+    },
+    {
+      "code": "teknis",
+      "name": "Teknis",
+      "description": "Gangguan sesi SAP GUI yang tidak berkaitan dengan isi data.",
+      "allowed_actions": ["ulangi_pengecekan", "serahkan_reviewer"]
+    }
+  ],
+  "actions": {
+    "perbarui_id_elemen": "Pengembang bot memperbarui ID elemen atau nama kolom grid pada elemen-fbl1h.json",
+    "ulangi_pengecekan": "Menjalankan ulang pengecekan dokumen, aman karena bot hanya membaca",
+    "serahkan_reviewer": "Diserahkan kepada reviewer tanpa tindakan otomatis"
+  }
+}

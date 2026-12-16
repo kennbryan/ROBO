@@ -1,0 +1,4 @@
+robotframework>=7.0,<8
+robotframework-robosapiens==2.36.2
+openpyxl>=3.1
+pywin32>=306; sys_platform == "win32"

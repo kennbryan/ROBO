@@ -1,0 +1,12 @@
+konfigurasi/konfigurasi.json
+master/
+outbox/
+bukti/
+log/
+hasil-robot/
+wheels/
+*.xlsx
+__pycache__/
+uji-laptop/data-tiruan/
+bukti-sap-*/
+JANGAN_DIUNGGAH_data_asli/

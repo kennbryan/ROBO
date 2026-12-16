@@ -1,0 +1,28 @@
+{
+  "_catatan": "Elemen FBL1H untuk bot pengecekan dokumen vendor (hanya membaca). ID dan label layar seleksi FBL1H berbeda antarversi SAP, jadi periksa dengan tasks\\cek_layar.robot di kantor lalu sesuaikan. Bila ID grid tidak cocok, bot mencari grid pertama di layar. Nama teknis kolom grid ditulis cek_layar.robot ke laporan, lalu cocokkan di bagian kolom.",
+  "_belum_dikonfirmasi": "Semua ID di berkas ini belum dicek di SAP kantor.",
+  "transaksi": "FBL1H",
+  "vendor": "wnd[0]/usr/ctxtSO_LIFNR-LOW",
+  "company_code": "wnd[0]/usr/ctxtSO_BUKRS-LOW",
+  "tanggal_posting_dari": "wnd[0]/usr/ctxtSO_BUDAT-LOW",
+  "tanggal_posting_sampai": "wnd[0]/usr/ctxtSO_BUDAT-HIGH",
+  "tombol_jalankan": "wnd[0]/tbar[1]/btn[8]",
+  "grid": "wnd[0]/shellcont/shell",
+  "label": {
+    "vendor": "Supplier",
+    "company_code": "Company Code",
+    "tanggal_posting_dari": "",
+    "tanggal_posting_sampai": ""
+  },
+  "kolom": {
+    "BELNR": "document_number",
+    "XBLNR": "reference",
+    "BUDAT": "posting_date",
+    "BLDAT": "document_date",
+    "GJAHR": "fiscal_year",
+    "AUGBL": "clearing_document",
+    "WRBTR": "amount",
+    "WAERS": "currency",
+    "BLART": "document_type"
+  }
+}
