@@ -115,6 +115,9 @@ def main():
     ap.add_argument("--tag", default=dt.datetime.now().strftime("%m%d%H%M"))
     ap.add_argument("--tanggal-posting", default="", help="yyyy-mm-dd, bawaan hari ini")
     ap.add_argument("--tanggal-dokumen", default="", help="yyyy-mm-dd, bawaan dari nilai-tetap.json atau hari ini")
+    ap.add_argument("--nominal-dasar", type=float, default=50,
+                    help="nominal terkecil per invoice (bawaan 50). Semua nominal dibuat kecil, maksimal sekitar "
+                         "4x nilai ini, agar tidak menghabiskan budget cost center")
     a = ap.parse_args()
     if not a.sukses and not a.skenario and not a.fungsional:
         raise SystemExit("Pilih --sukses N, --fungsional, dan/atau --skenario")
@@ -135,7 +138,9 @@ def main():
     tgl_post = dt.datetime.strptime(a.tanggal_posting, "%Y-%m-%d") if a.tanggal_posting else dt.datetime.combine(hari_ini, dt.time())
     td = a.tanggal_dokumen or str(n.get("tanggal_dokumen") or "")
     tgl_dok = dt.datetime.strptime(td[:10], "%Y-%m-%d") if td else tgl_post
-    dasar = float(n.get("nominal_dasar") or 1000)
+    # nominal_dasar di nilai-tetap.json sengaja tidak dipakai: ratusan invoice dengan nominal besar pada satu
+    # cost center bisa menghabiskan budget dan membuat invoice valid ikut ditolak SAP.
+    dasar = float(a.nominal_dasar)
     label = []
     seq = [0]
 
@@ -147,7 +152,7 @@ def main():
         baris, nama = [], "RF_00_SUKSES_%s.xlsx" % a.tag
         for i in range(1, a.sukses + 1):
             r = ref("S")
-            baris += baris_invoice(i, n, r, dasar + i * 1000, tgl_dok, tgl_post)
+            baris += baris_invoice(i, n, r, dasar + i * 5, tgl_dok, tgl_post)
             label.append([nama, i, r, "SUKSES", "-", "valid", "-", "Nilai sama dengan set tetap", "Success (S) dengan nomor dokumen"])
         tulis_xlsx(os.path.join(a.keluaran, nama), baris)
         print("dibuat:", os.path.join(a.keluaran, nama))
@@ -166,9 +171,9 @@ def main():
         baris = []
         for i, (kode, uraian, ubah, harap) in enumerate(kasus, 1):
             r = ref("F")
-            b = baris_invoice(i, n, r, dasar + i * 100, tgl_dok, tgl_post)
+            b = baris_invoice(i, n, r, dasar + i * 5, tgl_dok, tgl_post)
             if ubah.get("debit_lain"):
-                b[1][KEPALA.index("Debit Amount")] = dasar + i * 100 + 1
+                b[1][KEPALA.index("Debit Amount")] = dasar + i * 5 + 1
             for kol, nilai_baru in ubah.get("kolom", {}).items():
                 for row in b:
                     row[KEPALA.index(kol)] = nilai_baru
@@ -191,7 +196,7 @@ def main():
                     baris = []
                     for i in range(1, 6):
                         r = ref(versi)
-                        nominal = dasar + seq[0] * 10
+                        nominal = dasar + seq[0]
                         if i == 3:
                             kw = {"VEN": {"vendor": salah["VEN"]}, "GLX": {"akun": salah["GLX"]},
                                   "GLB": {"akun": salah["GLB"]}, "GLC": {"akun": salah["GLC"]},
